@@ -43,6 +43,15 @@ export default function AdminDashboard() {
   const [uploading, setUploading] = useState(false);
   const router = useRouter();
 
+  const fetchData = async () => {
+    const [postsRes, casesRes] = await Promise.all([
+      fetch('/api/blog?all=true').then(r => r.json()),
+      fetch('/api/cases?all=true').then(r => r.json()),
+    ]);
+    setPosts(postsRes);
+    setCases(casesRes);
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('admin_token');
     if (!token) {
@@ -52,15 +61,6 @@ export default function AdminDashboard() {
     fetchData();
   // eslint-disable-next-line
   }, []);
-
-  const fetchData = async () => {
-    const [postsRes, casesRes] = await Promise.all([
-      fetch('/api/blog').then(r => r.json()),
-      fetch('/api/cases').then(r => r.json()),
-    ]);
-    setPosts(postsRes);
-    setCases(casesRes);
-  };
 
   // Parse AI output (Gemini super-prompt format)
   const parseAiOutput = (raw: string) => {

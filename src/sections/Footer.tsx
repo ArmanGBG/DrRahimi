@@ -93,6 +93,12 @@ export default function Footer() {
                 © 2026 کلینیک ارتودنسی دکتر هانیه رحیمی.<br />
                 تمامی حقوق محفوظ است.
               </p>
+              <a
+                href="/admin"
+                className="text-gray-500 hover:text-brand-accent transition-colors text-xs mt-3 inline-block"
+              >
+                مدیریت
+              </a>
             </div>
           </motion.div>
         </div>

@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 
 interface GalleryCase {
   id: string;
@@ -175,6 +176,16 @@ export default function Gallery() {
                       ))}
                     </div>
                   )}
+
+                  {/* Link to individual page for SEO */}
+                  <div className="text-center mt-4">
+                    <Link
+                      href={`/gallery/${selectedCase.slug}`}
+                      className="text-brand-accent hover:text-white transition-colors text-sm"
+                    >
+                      مشاهده صفحه کیس
+                    </Link>
+                  </div>
                 </div>
               </motion.div>
             </motion.div>

@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
-// GET /api/blog - Get all published blog posts (public)
-export async function GET() {
+// GET /api/blog - Get all blog posts (published by default, all for admin)
+export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url);
+    const all = searchParams.get('all');
     const posts = await db.blogPost.findMany({
-      where: { published: true },
+      where: all === 'true' ? {} : { published: true },
       orderBy: { createdAt: 'desc' },
     });
     return NextResponse.json(posts);

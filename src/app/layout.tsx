@@ -3,6 +3,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://drrahimi.ir'),
   title: "ارتودنسی دکتر هانیه رحیمی | متخصص ارتودنسی ارومیه",
   description: "کلینیک ارتودنسی دکتر هانیه رحیمی در ارومیه. ارائه خدمات ارتودنسی ثابت، نامرئی و باالاینر شفاف. رتبه ۴ کشوری. نوبت‌دهی: ۰۹۲۲۲۵۶۵۸۳۳",
   keywords: "ارتودنسی ارومیه, متخصص ارتودنسی, دکتر رحیمی, ارتودنسی نامرئی, ارتودنسی ثابت, باالاینر شفاف, ارتودنسی کودکان",
