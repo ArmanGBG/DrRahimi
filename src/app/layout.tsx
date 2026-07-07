@@ -1,37 +1,32 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Z.ai Code Scaffold - AI-Powered Development",
-  description: "Modern Next.js scaffold optimized for AI-powered development with Z.ai. Built with TypeScript, Tailwind CSS, and shadcn/ui.",
-  keywords: ["Z.ai", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "AI development", "React"],
-  authors: [{ name: "Z.ai Team" }],
+  title: "ارتودنسی دکتر هانیه رحیمی | متخصص ارتودنسی ارومیه",
+  description: "کلینیک ارتودنسی دکتر هانیه رحیمی در ارومیه. ارائه خدمات ارتودنسی ثابت، نامرئی و باالاینر شفاف. رتبه ۴ کشوری. نوبت‌دهی: ۰۹۲۲۲۵۶۵۸۳۳",
+  keywords: "ارتودنسی ارومیه, متخصص ارتودنسی, دکتر رحیمی, ارتودنسی نامرئی, ارتودنسی ثابت, باالاینر شفاف, ارتودنسی کودکان",
+  authors: [{ name: "دکتر هانیه رحیمی" }],
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: "/logo.png",
   },
   openGraph: {
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
-    url: "https://chat.z.ai",
-    siteName: "Z.ai",
+    title: "ارتودنسی دکتر هانیه رحیمی | متخصص ارتودنسی ارومیه",
+    description: "کلینیک ارتودنسی دکتر هانیه رحیمی در ارومیه. ارائه خدمات ارتودنسی ثابت، نامرئی و باالاینر شفاف.",
+    url: "https://drrahimi.ir",
+    siteName: "کلینیک ارتودنسی دکتر رحیمی",
     type: "website",
+    images: [{ url: "/logo.png", width: 400, height: 400 }],
+    locale: "fa_IR",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
+    title: "ارتودنسی دکتر هانیه رحیمی | متخصص ارتودنسی ارومیه",
+    description: "کلینیک ارتودنسی دکتر هانیه رحیمی در ارومیه",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -41,10 +36,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
-      >
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
+      <head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="antialiased bg-background text-foreground font-sans">
         {children}
         <Toaster />
       </body>
