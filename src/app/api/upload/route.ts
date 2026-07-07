@@ -6,29 +6,32 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
-    
+
     if (!file) {
-      return NextResponse.json({ error: 'فایل یافت نشد' }, { status: 400 });
+      return NextResponse.json({ error: 'فایلی ارسال نشده' }, { status: 400 });
     }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Create uploads directory if it doesn't exist
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    // Create upload directory: public/uploads/YYYY-MM-DD
+    const now = new Date();
+    const dateStr = now.toISOString().split('T')[0];
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads', dateStr);
+
     await mkdir(uploadDir, { recursive: true });
 
-    // Generate unique filename
+    // Generate safe filename
     const ext = path.extname(file.name) || '.jpg';
-    const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}${ext}`;
-    const filepath = path.join(uploadDir, filename);
+    const safeName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}${ext}`;
+    const filePath = path.join(uploadDir, safeName);
 
-    await writeFile(filepath, buffer);
+    await writeFile(filePath, buffer);
 
-    return NextResponse.json({ 
-      url: `/uploads/${filename}`,
-      filename,
-    });
+    // Return the public URL path
+    const publicUrl = `/uploads/${dateStr}/${safeName}`;
+
+    return NextResponse.json({ url: publicUrl });
   } catch (error) {
     console.error('Upload error:', error);
     return NextResponse.json({ error: 'خطا در آپلود فایل' }, { status: 500 });

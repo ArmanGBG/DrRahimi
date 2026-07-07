@@ -22,6 +22,7 @@ interface GalleryCase {
   slug: string;
   description: string | null;
   treatmentType: string | null;
+  treatmentDuration: string | null;
   altImages: string | null;
   thumbnail: string | null;
   images: string;
@@ -41,6 +42,12 @@ export default function AdminDashboard() {
   const [aiOutput, setAiOutput] = useState('');
   const [parsedData, setParsedData] = useState<any>(null);
   const [uploading, setUploading] = useState(false);
+
+  // State for managing existing images in case edit
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+  // State for managing thumbnail preview in case edit
+  const [currentThumbnail, setCurrentThumbnail] = useState<string>('');
+
   const router = useRouter();
 
   const fetchData = async () => {
@@ -142,11 +149,11 @@ export default function AdminDashboard() {
     const form = e.currentTarget;
     const formData = new FormData(form);
 
-    // Handle multiple image files
+    // Handle multiple image files (new uploads)
     const imageFiles = formData.getAll('imageFiles') as File[];
-    const existingImages = formData.get('existingImages') as string;
     
-    let imageUrls: string[] = existingImages ? JSON.parse(existingImages) : [];
+    // Use the managed existingImages state instead of hidden field
+    let imageUrls: string[] = [...existingImages];
     
     if (imageFiles.length > 0 && imageFiles[0].size > 0) {
       setUploading(true);
@@ -157,9 +164,14 @@ export default function AdminDashboard() {
       setUploading(false);
     }
 
+    if (imageUrls.length === 0) {
+      alert('حداقل یک تصویر برای کیس الزامی است');
+      return;
+    }
+
     // Handle thumbnail
     const thumbFile = formData.get('thumbnailFile') as File;
-    let thumbnail = formData.get('thumbnail') as string;
+    let thumbnail = currentThumbnail;
     if (thumbFile && thumbFile.size > 0) {
       setUploading(true);
       thumbnail = await handleFileUpload(thumbFile);
@@ -171,6 +183,7 @@ export default function AdminDashboard() {
       slug: formData.get('slug') as string,
       description: formData.get('description') as string,
       treatmentType: formData.get('treatmentType') as string,
+      treatmentDuration: formData.get('treatmentDuration') as string,
       altImages: formData.get('altImages') as string,
       thumbnail: thumbnail || (imageUrls.length > 0 ? imageUrls[0] : null),
       images: JSON.stringify(imageUrls),
@@ -193,6 +206,8 @@ export default function AdminDashboard() {
       }
       setShowCaseForm(false);
       setEditingCase(null);
+      setExistingImages([]);
+      setCurrentThumbnail('');
       fetchData();
     } catch (err) {
       alert('خطا در ذخیره کیس');
@@ -219,6 +234,28 @@ export default function AdminDashboard() {
     const input = document.getElementById('coverImage') as HTMLInputElement;
     if (input) input.value = url;
     setUploading(false);
+  };
+
+  // Remove an existing image from the list
+  const removeExistingImage = (index: number) => {
+    setExistingImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Open edit case form and populate image states
+  const openEditCase = (gCase: GalleryCase) => {
+    setEditingCase(gCase);
+    const imgs = JSON.parse(gCase.images || '[]');
+    setExistingImages(imgs);
+    setCurrentThumbnail(gCase.thumbnail || '');
+    setShowCaseForm(true);
+  };
+
+  // Open new case form
+  const openNewCase = () => {
+    setEditingCase(null);
+    setExistingImages([]);
+    setCurrentThumbnail('');
+    setShowCaseForm(true);
   };
 
   const handleLogout = () => {
@@ -308,7 +345,7 @@ export default function AdminDashboard() {
             {/* AI Output Parser Section */}
             {!editingPost && (
               <div className="mb-6 p-4 bg-brand-dark/50 border border-brand-accent/10 rounded-lg">
-                <h3 className="text-brand-accent font-bold mb-3">🔍 تجزیه خودکار خروجی هوش مصنوعی</h3>
+                <h3 className="text-brand-accent font-bold mb-3">تجزیه خودکار خروجی هوش مصنوعی</h3>
                 <p className="text-gray-400 text-sm mb-3">
                   خروجی Gemini (با سوپرپرامپت) رو اینجا پیست کنید، سپس &quot;تجزیه خودکار&quot; رو بزنید:
                 </p>
@@ -322,7 +359,7 @@ export default function AdminDashboard() {
                   onClick={() => parseAiOutput(aiOutput)}
                   className="mt-3 bg-brand-accent text-white px-4 py-2 rounded-lg font-bold hover:bg-[#FFE5B4] hover:text-brand-dark transition-colors"
                 >
-                  ⚡ تجزیه خودکار
+                  تجزیه خودکار
                 </button>
               </div>
             )}
@@ -434,7 +471,7 @@ export default function AdminDashboard() {
         {activeTab === 'cases' && !showCaseForm && (
           <div>
             <button
-              onClick={() => { setShowCaseForm(true); setEditingCase(null); }}
+              onClick={openNewCase}
               className="bg-brand-accent text-white px-6 py-2 rounded-lg font-bold hover:bg-[#FFE5B4] hover:text-brand-dark transition-colors mb-6"
             >
               + افزودن کیس جدید
@@ -454,7 +491,7 @@ export default function AdminDashboard() {
                     <p className="text-gray-400 text-sm mb-2">{gCase.treatmentType} - {images.length} تصویر</p>
                     <div className="flex gap-2">
                       <button
-                        onClick={() => { setEditingCase(gCase); setShowCaseForm(true); }}
+                        onClick={() => openEditCase(gCase)}
                         className="text-brand-accent hover:text-white text-sm"
                       >
                         ویرایش
@@ -500,7 +537,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-gray-300 mb-1 text-sm">نوع درمان</label>
                   <select
@@ -513,6 +550,15 @@ export default function AdminDashboard() {
                     <option value="ارتودنسی متحرک">ارتودنسی متحرک</option>
                     <option value="">سایر</option>
                   </select>
+                </div>
+                <div>
+                  <label className="block text-gray-300 mb-1 text-sm">مدت درمان</label>
+                  <input
+                    name="treatmentDuration"
+                    defaultValue={editingCase?.treatmentDuration || ''}
+                    className="w-full bg-brand-primary/30 border border-brand-accent/20 rounded-lg p-3 text-white focus:outline-none focus:border-brand-accent"
+                    placeholder="مثلاً: ۱۸ ماه"
+                  />
                 </div>
                 <div>
                   <label className="block text-gray-300 mb-1 text-sm">Alt تصاویر</label>
@@ -534,8 +580,50 @@ export default function AdminDashboard() {
                 />
               </div>
 
+              {/* Existing Images Preview & Management */}
+              {existingImages.length > 0 && (
+                <div>
+                  <label className="block text-gray-300 mb-2 text-sm font-bold">
+                    تصاویر فعلی ({existingImages.length} تصویر) - برای حذف روی ضربدر کلیک کنید
+                  </label>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                    {existingImages.map((img, index) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={img}
+                          alt={`تصویر ${index + 1}`}
+                          className="w-full h-24 object-cover rounded-lg border-2 border-brand-accent/20"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeExistingImage(index)}
+                          className="absolute top-1 left-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+                          title="حذف تصویر"
+                        >
+                          ×
+                        </button>
+                        {currentThumbnail === img && (
+                          <span className="absolute bottom-1 right-1 bg-brand-accent text-white text-[10px] px-1.5 py-0.5 rounded font-bold">
+                            شاخص
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {existingImages.length === 0 && editingCase && (
+                <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-3">
+                  <p className="text-red-300 text-sm">هیچ تصویری برای این کیس وجود ندارد. لطفاً تصاویر جدید آپلود کنید.</p>
+                </div>
+              )}
+
+              {/* Add New Images */}
               <div>
-                <label className="block text-gray-300 mb-1 text-sm">تصاویر کیس (فایل‌های جدید)</label>
+                <label className="block text-gray-300 mb-1 text-sm">
+                  افزودن تصاویر جدید {existingImages.length > 0 && '(به تصاویر فعلی اضافه می‌شود)'}
+                </label>
                 <input
                   type="file"
                   name="imageFiles"
@@ -543,20 +631,28 @@ export default function AdminDashboard() {
                   accept="image/*"
                   className="text-gray-400 text-sm"
                 />
-                {editingCase && (
-                  <input type="hidden" name="existingImages" value={editingCase.images} />
-                )}
               </div>
 
+              {/* Thumbnail Management */}
               <div>
-                <label className="block text-gray-300 mb-1 text-sm">تصویر شاخص (فایل)</label>
+                <label className="block text-gray-300 mb-1 text-sm">تصویر شاخص (Thumbnail)</label>
+                {currentThumbnail && (
+                  <div className="mb-2 flex items-center gap-3">
+                    <img
+                      src={currentThumbnail}
+                      alt="تصویر شاخص فعلی"
+                      className="w-20 h-16 object-cover rounded-lg border-2 border-brand-accent/30"
+                    />
+                    <span className="text-gray-400 text-xs">تصویر شاخص فعلی</span>
+                  </div>
+                )}
                 <input
                   type="file"
                   name="thumbnailFile"
                   accept="image/*"
                   className="text-gray-400 text-sm"
                 />
-                <input type="hidden" name="thumbnail" defaultValue={editingCase?.thumbnail || ''} />
+                <p className="text-gray-500 text-xs mt-1">اگر فایل جدید انتخاب نکنید، تصویر شاخص فعلی حفظ می‌شود.</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -579,7 +675,7 @@ export default function AdminDashboard() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setShowCaseForm(false); setEditingCase(null); }}
+                  onClick={() => { setShowCaseForm(false); setEditingCase(null); setExistingImages([]); setCurrentThumbnail(''); }}
                   className="bg-gray-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-gray-500 transition-colors"
                 >
                   انصراف
